@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
@@ -7,12 +7,14 @@ namespace Veritas.Domain.Entities
 {
     public class DimDate
     {
-        [Key]
-        public int DateKey { get; set; }
-        public DateTime FullDate { get; set; }
-        public string DayName { get; set; }
+        public int DateKey { get; set; } // yyyymmdd
+        public DateOnly FullDate { get; set; }
+        public string DayName { get; set; } = null!;
         public byte Month { get; set; }
         public byte Quarter { get; set; }
         public short Year { get; set; }
+
+        // Navigation Properties
+        public ICollection<FactCustomerActivity> CustomerActivities { get; set; } = new List<FactCustomerActivity>();
     }
 }
