@@ -1,22 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-using Renci.SshNet.Sftp;
 using Veritas.Application.Dtos.Handlers;
 using Veritas.Application.Dtos.LoadBatchs;
 
 namespace Veritas.Api.Controllers;
-
-
-
-
-
-
-
-
-
-
 [ApiController]
-[Route("/api-loadbatches")]
-public class LoadBatchesController(CreateLoadBatchHandler createloadhandler , GetLoadBatchByIdHandler getLoadBatchById ) : Controller
+[Route("/api/loadbatches")]
+public sealed class LoadBatchesController(CreateLoadBatchHandler createloadhandler, GetLoadBatchByIdHandler getLoadBatchById) : Controller
 {
 
     [HttpGet("{id:long}")]
@@ -29,15 +18,17 @@ public class LoadBatchesController(CreateLoadBatchHandler createloadhandler , Ge
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(LoadBatchResponse),StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ValidationProblemDetails),StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(LoadBatchResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<LoadBatchResponse>> Create([FromBody]
-    CreateLoadBatchRequest request , CancellationToken ct)
+    CreateLoadBatchRequest request, CancellationToken ct)
     {
         var response = await createloadhandler.HandleAsync(request, ct);
 
         return CreatedAtAction(nameof(GetById), new { id = response.Id },
         response);
-                                      
+
     }
+
+
 }

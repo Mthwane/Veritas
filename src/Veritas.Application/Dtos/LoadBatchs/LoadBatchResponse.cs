@@ -16,7 +16,7 @@ public sealed record class LoadBatchResponse
     DateTime UploadedAt)
 
 { // removes duplication in hex
-    public static LoadBatchResponse FromEntityBatch(LoadBatch batch) => new(
+    public static LoadBatchResponse FromEntity(LoadBatch batch) => new(
         batch.Id,
         batch.SourceSystemId,
         batch.UploadedBy,

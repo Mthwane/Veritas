@@ -7,10 +7,10 @@ using Veritas.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Identity.Client;
-using Veritas.Application.Interface;
 using Veritas.Infrastructure.Repository;
 using Veritas.Application.Repository;
 using Microsoft.AspNetCore.WebSockets;
+using Veritas.Application.Common.Interfaces;
 
 namespace Veritas.Infrastructure;
 

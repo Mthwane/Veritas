@@ -21,7 +21,6 @@ builder.Services.AddSwaggerGen();
 //Health Checks
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealth>("veritas-sql");
 
-
 var app = builder.Build();
 
 
@@ -37,6 +36,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
+    
          
 }
 else
@@ -47,6 +47,14 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 //Apply migrations on startup
 await app.ApplyMigrationsAsync();
+
+//Seed Dev Data
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<VeritasDbContext>();
+    await DevDataSeeder.SeedAsync(db);
+}
 
 app.Run();
 

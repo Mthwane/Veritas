@@ -7,6 +7,6 @@ namespace Veritas.Application.Repository;
 public interface  ISourceSystemRepository
 {
     Task<SourceSystem> GetByIdAsync(int id, CancellationToken ct = default);
-    void Add(SourceSystem batch);
-    void Remove(SourceSystem batch);
+    void Add(SourceSystem source);
+    void Remove(SourceSystem source);
 }
