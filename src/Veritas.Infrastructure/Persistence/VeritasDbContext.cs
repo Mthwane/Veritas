@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Veritas.Application.Interface;
+using Veritas.Application.Common.Interfaces;
 using Veritas.Domain.Entities;
 
 
