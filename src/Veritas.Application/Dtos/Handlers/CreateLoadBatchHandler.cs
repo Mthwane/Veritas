@@ -1,27 +1,34 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Veritas.Application.Common.Interfaces;
 using Veritas.Application.Dtos.LoadBatchs;
-using Veritas.Application.Interface;
 using Veritas.Application.Repository;
 using Veritas.Domain.Entities;
 
 
 namespace Veritas.Application.Dtos.Handlers;
 
-public sealed class CreateLoadBatchHandler(ILoadBatchRepository loadBatchRepository, IUnitOfWork unitOfWork)
+public sealed class CreateLoadBatchHandler(ILoadBatchRepository loadBatchRepository, IUnitOfWork unitOfWork,ICurrentUser currentUser)
 {
+    
     //Validation Logic
     private static byte[] _ValidateAndParseChecksum(CreateLoadBatchRequest request)
     {
-        if (request.SourceSystemId <= 0 || request is null)
+
+
+       
+        if (request is null)
+        {
+            throw new ArgumentNullException(nameof(request));
+        }
+        if (request.SourceSystemId <= 0)
         {
             throw new ArgumentException("SourceSystemId must is required and must be grater than 0.", nameof(request));
         }
-        if (string.IsNullOrWhiteSpace(request.UploadedBy) || request.UploadedBy.Trim().Length > 450)
-        {
-            throw new ArgumentException("Uploaded by is required and must be less than 450 characters.", nameof(request));
-        }
+        
+
+        
         if (string.IsNullOrWhiteSpace(request.FileName) || request.FileName.Trim().Length > 260)
         {
             throw new ArgumentException("FileName is required and must be less than 260 characters ", nameof(request));
@@ -45,6 +52,7 @@ public sealed class CreateLoadBatchHandler(ILoadBatchRepository loadBatchReposit
         {
             throw new ArgumentException("FileChecksumHex contains non-hexadecimal characters", nameof(request));
         }
+
     }
 
 
@@ -53,11 +61,13 @@ public sealed class CreateLoadBatchHandler(ILoadBatchRepository loadBatchReposit
         CancellationToken ct = default)
     {
          byte[] checksumBytes = _ValidateAndParseChecksum(request);
+         var userId = currentUser.UserId ?? throw new UnauthorizedAccessException("No Anuthanticated user");
 
         var batch = new LoadBatch
         {
+            
             SourceSystemId = request.SourceSystemId,
-            UploadedBy = request.UploadedBy.Trim(),
+            UploadedBy = userId.Trim(),
             FileName = request.FileName.Trim(),
             FileChecksum = checksumBytes,
             Status = "Pending",
@@ -66,7 +76,7 @@ public sealed class CreateLoadBatchHandler(ILoadBatchRepository loadBatchReposit
         };
         loadBatchRepository.Add(batch);
         await unitOfWork.SaveChangesAsync(ct);
-        return LoadBatchResponse.FromEntityBatch(batch);
+        return LoadBatchResponse.FromEntity(batch);
     }
 }
 

@@ -17,6 +17,6 @@ public sealed class  GetLoadBatchByIdHandler(ILoadBatchRepository loadBatchRepos
             
         }
         var batch = await loadBatchRepository.GetByIdAsync(id, ct);
-        return batch is null ? null : LoadBatchResponse.FromEntityBatch(batch);
+        return batch is null ? null : LoadBatchResponse.FromEntity(batch);
     }
 }
