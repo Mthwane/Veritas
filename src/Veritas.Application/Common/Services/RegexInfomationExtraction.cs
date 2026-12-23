@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using Veritas.Application.Common.Interfaces;
@@ -41,9 +42,8 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
         );
 
     public static readonly Regex DateRegex = new Regex(
-          @"\b(?<currency>R|ZAR|USD|EUR|GBP)[ \t]?(?<number>" + MoneyNumber + ")" +
-        @"|(?<currency>[$€£])[ \t]?(?<number>" + MoneyNumber + ")" +
-        @"|\b(?<number>" + MoneyNumber + @")[ \t]?(?<currency>ZAR|USD|EUR|GBP)\b",
+          @"\b(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2})|" +
+        Month + @"[ \t]+\d{1,2},?[ \t]+\d{4}|\d{1,2}[ \t]+" + Month + @",?[ \t]+\d{4})\b" + MoneyNumber + @")[ \t]?(?<currency>ZAR|USD|EUR|GBP)\b",
          _Options,
          _timeout
          );
@@ -66,6 +66,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
         _Options,
         _timeout
         );
+   
 
     private static readonly Regex LabeledMetadataRegex = new(
         @"^[ \t]*(?<label>billing address|shipping address|full name|company(?: name)?|organi[sz]ation|customer(?: name| number)?|supplier(?: name)?|vendor(?: name)?|client(?: name)?|account number|account no\.?|student number|tax number|vat number|date of birth|due date|invoice date|issue date|name|address)[ \t]*[:\-][ \t]*(?<value>[^\r\n]{2,160})\r?$",
@@ -95,6 +96,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
         }
 
         var results = new List<ExtractedValue>();
+        //Includes Kind,So email and phone can never collide.
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var claimed = new List<(int Start, int End)>();
 
@@ -239,10 +241,10 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
             }
         }
         catch (RegexMatchTimeoutException)
-        {
+                {
             // TODO: quarantine instead of skipping.
-        }
-    }
+                }
+            }
 
 
     /// <summary>
@@ -260,7 +262,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
 
         claimed.Add((start,end));
         return true;
-    }
+        }
 
 
     private static void Add(List<ExtractedValue> results, HashSet<string> seen, ExtractedValue item)
@@ -317,7 +319,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
 
 
     private static string NormaliseMoney(Match match)
-    {
+        {
         var currency = MapCurrency(match.Groups["currency"].Value);
         var number = match.Groups["number"].Value.Replace(" ", "");
 
@@ -329,13 +331,13 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
 
         if (!decimal.TryParse($"{integer}.{fraction}", NumberStyles.Number,
             CultureInfo.InvariantCulture, out var amount))
-        {
+            {
             return null;
-        }
+            }
 
         var normalised = amount.ToString("0.00", CultureInfo.InvariantCulture);
         return currency is null ? normalised : $"{currency} {normalised}";
-    }
+        }
 
     /// <summary>
     /// Turns whatever the regex captured into a standered code
@@ -367,7 +369,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
 
 
 
-
+    
 
 
 
