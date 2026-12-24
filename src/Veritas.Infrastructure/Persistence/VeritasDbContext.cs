@@ -10,7 +10,7 @@ using Veritas.Domain.Entities;
 
 namespace Veritas.Infrastructure.Persistence;
 
-public class VeritasDbContext : IdentityDbContext<ApplicationUser>, IUnitOfWork
+public class VeritasDbContext : IdentityDbContext<ApplicationUser>,IUnitOfWork
 {
     public VeritasDbContext(DbContextOptions<VeritasDbContext> options) : base(options) { }
 
