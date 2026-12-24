@@ -14,7 +14,7 @@ public sealed class CurrentUser(IHttpContextAccessor accessor , IWebHostEnvironm
             var userId = accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId is not null )
             {
-                return UserId;
+                return userId;
             }
             if (env.IsDevelopment())
             {

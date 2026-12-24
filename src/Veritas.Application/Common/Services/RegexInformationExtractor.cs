@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq.Expressions;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using Veritas.Application.Common.Interfaces;
@@ -14,7 +12,7 @@ namespace Veritas.Application.Common.Services;
 
 
 
-public sealed class RegexInfomationExtractor : IInformationExtractor
+public sealed class RegexInformationExtractor : IInformationExtractor
 {
     
     private const int MaxMatches = 50;
@@ -31,22 +29,26 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
     private static readonly char[] _trailingPunctuation =
         ['.', ',', ';', ':', '!', '?', '[', ']', '{', '}', '<', '>', '(', ')', '/', '\'', '"', '|'];
 
-    public static readonly Regex EmailRegex = new
+    private static readonly Regex EmailRegex = new
       (@"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
         _Options,
         TimeSpan.FromMilliseconds(250));
-    public static readonly Regex UrlRegex = new
+    private static readonly Regex UrlRegex = new
         (@"\b(?:https?://|www\.)[^\s<>""']+",
          _Options,
          _timeout
         );
 
-    public static readonly Regex DateRegex = new Regex(
-          @"\b(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2})|" +
-        Month + @"[ \t]+\d{1,2},?[ \t]+\d{4}|\d{1,2}[ \t]+" + Month + @",?[ \t]+\d{4})\b" + MoneyNumber + @")[ \t]?(?<currency>ZAR|USD|EUR|GBP)\b",
-         _Options,
-         _timeout
-         );
+
+    private static readonly Regex DateRegex = new(
+        @"\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}" +
+        @"|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}" +
+        @"|\d{1,2}[ \t]+" + Month + @"[ \t]+\d{4}" +
+        @"|" + Month + @"[ \t]+\d{1,2},?[ \t]+\d{4})\b",
+        _Options,
+        _timeout
+        );
+
 
     private static readonly Regex BareAmountRegex = new (
         @"^(?<number>" + MoneyNumber + ")"
@@ -56,21 +58,18 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
         );
 
 
-    private static readonly Regex MoneyRegex = new
-        (
-        @"(?i)(?:" +
-         @"\b(?<currency>:R|ZAR|USD|EUR|GBP)\s?(?<number>" + MoneyNumber + @")" +
-        @"|(?<currency>[$€£]\s?<number>" + MoneyNumber + @")" +
-        @"|\b(?<number>" + MoneyNumber + @")\s?(?<currency>ZAR|USD|EUR|GBP)\b" +
-        @")",
+    private static readonly Regex MoneyRegex = new(
+        @"\b(?<currency>R|ZAR|USD|EUR|GBP)[ \t]?(?<number>" + MoneyNumber + ")" +
+        @"|(?<currency>[$€£])[ \t]?(?<number>" + MoneyNumber + ")" +
+        @"|\b(?<number>" + MoneyNumber + @")[ \t]?(?<currency>ZAR|USD|EUR|GBP)\b",
         _Options,
         _timeout
         );
-   
+
 
     private static readonly Regex LabeledMetadataRegex = new(
         @"^[ \t]*(?<label>billing address|shipping address|full name|company(?: name)?|organi[sz]ation|customer(?: name| number)?|supplier(?: name)?|vendor(?: name)?|client(?: name)?|account number|account no\.?|student number|tax number|vat number|date of birth|due date|invoice date|issue date|name|address)[ \t]*[:\-][ \t]*(?<value>[^\r\n]{2,160})\r?$",
-        _Options,
+        _Options | RegexOptions.Multiline,
         _timeout
         );
 
@@ -89,7 +88,6 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
 
     public IReadOnlyList<ExtractedValue> Extract(string text)
     {
-        ArgumentNullException.ThrowIfNullOrWhiteSpace( text );
         if (string.IsNullOrWhiteSpace(text))
         {
             return Array.Empty<ExtractedValue>();
@@ -247,11 +245,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
             }
 
 
-    /// <summary>
-    /// Adds the item to results unless an equivilent one is already added
-    /// Returns true if it was added , false if it was duplicatedor invalid
-    /// </summary>
-    ///
+    /// <summary>Claims a span of text so a later pattern cannot match the same characters.</summary>
     private static bool TryClaim(List<(int Start, int End)> claimed , int start ,int length)
     {
         var end = start + length;
@@ -265,6 +259,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
         }
 
 
+    /// <summary>Adds the item unless an equivalent one (same kind, label and canonical value) is already there.</summary>
     private static void Add(List<ExtractedValue> results, HashSet<string> seen, ExtractedValue item)
     {
         ArgumentNullException.ThrowIfNull(results);
@@ -304,7 +299,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
 
     private static string? NormalisePhone(string raw)
     {
-        var cleaned = raw.StartsWith('+') ? raw.Replace("(0)", "") : null;
+        var cleaned = raw.StartsWith('+') ? raw.Replace("(0)", "") : raw;
         var digits = new string (cleaned.Where(char.IsAsciiDigit).ToArray());
         if (!raw.StartsWith('+'))
         {
@@ -318,7 +313,7 @@ public sealed class RegexInfomationExtractor : IInformationExtractor
     }
 
 
-    private static string NormaliseMoney(Match match)
+    private static string? NormaliseMoney(Match match)
         {
         var currency = MapCurrency(match.Groups["currency"].Value);
         var number = match.Groups["number"].Value.Replace(" ", "");

@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Veritas.Domain.Entities;
+using Veritas.Domain.Enums;
 
 namespace Veritas.Application.Common.Interfaces;
 
 public interface IDocumentClassifier
 {
-    IReadOnlyList<>
+    /// <summary>Guesses the high-level category of a document from its text.</summary>
+    DocumentCategory Classify(string text);
 }
