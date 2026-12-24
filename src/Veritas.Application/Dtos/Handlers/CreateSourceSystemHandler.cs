@@ -7,7 +7,7 @@ using Veritas.Application.Repository;
 namespace Veritas.Application.Dtos.Handlers;
 
 
-public sealed record CreareSourceSystemRequest(
+public sealed record CreateSourceSystemRequest(
         string Name,
         string? Description,
         string ExpectedFormat);
@@ -33,7 +33,7 @@ public sealed class CreateSourceSystemHandler (ISourceSystemRepository repositor
 {
     //Validation logic
     
-    public async Task<SourceSystemResponse> HandleAsync(CreareSourceSystemRequest request,CancellationToken ct = default)
+    public async Task<SourceSystemResponse> HandleAsync(CreateSourceSystemRequest request,CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
         {
