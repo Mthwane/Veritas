@@ -9,14 +9,15 @@ using Veritas.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 
-//Dependency injection
-builder.Services.AddApiDI(builder.Configuration); //paramitise
+//Dependency injection:Services
+builder.Services.AddApiDIServices(builder.Configuration); //paramitise
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen(); 
 builder.Services.AddSwaggerGen();
+//Dependency injection : WebHuillder
+builder.WebHost.AddApiDiwebHost();
 
 //Health Checks
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealth>("veritas-sql");
@@ -43,8 +44,8 @@ else
 {
     app.UseHttpsRedirection();
 }
-app.MapControllers();
 app.MapHealthChecks("/health");
+app.MapControllers();
 //Apply migrations on startup
 await app.ApplyMigrationsAsync();
 
