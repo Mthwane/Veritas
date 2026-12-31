@@ -5,6 +5,7 @@ using Veritas.Application.Common.Interfaces;
 using Veritas.Application.Dtos.LoadBatchs;
 using Veritas.Application.Repository;
 using Veritas.Domain.Entities;
+using Veritas.Domain.Enums;
 
 
 namespace Veritas.Application.Dtos.Handlers;
@@ -70,7 +71,7 @@ public sealed class CreateLoadBatchHandler(ILoadBatchRepository loadBatchReposit
             UploadedBy = userId.Trim(),
             FileName = request.FileName.Trim(),
             FileChecksum = checksumBytes,
-            Status = "Pending",
+            Status = nameof(BatchStatus.Pending),
             RowsReceived = request.RowsReceived,
             UploadedAt = DateTime.UtcNow
         };
