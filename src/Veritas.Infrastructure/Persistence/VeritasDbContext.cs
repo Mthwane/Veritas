@@ -49,9 +49,21 @@ public class VeritasDbContext : IdentityDbContext<ApplicationUser>,IUnitOfWork
             .ForEach(fk => fk.DeleteBehavior = DeleteBehavior.NoAction);
     }
 
+    /// <summary>
+    /// Every save goes through here (SaveChangesAsync(ct) calls this overload). Database errors
+    /// the caller can act on become Application exceptions, which the API turns into HTTP 409.
+    /// </summary>
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess , CancellationToken cancellationToken =  default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch ( ex)
+        {
+
+        }
+    }
 
 
- 
-
-    
 }

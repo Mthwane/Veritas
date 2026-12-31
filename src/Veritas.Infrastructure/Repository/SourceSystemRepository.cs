@@ -20,6 +20,21 @@ public class SourceSystemRepository: ISourceSystemRepository
         return await _context.SourceSystems.FirstOrDefaultAsync(l => l.Id == id, ct);
 
     }
+
+    public async Task<IReadOnlyList<SourceSystem>> ListAsync (bool includeInactive , CancellationToken ct = default)
+    {
+        var query = _context.SourceSystems.AsNoTracking();
+        if(!includeInactive)
+        {
+            query = query.Where(l => l.IsActive);
+
+
+        }
+        return await query.OrderBy(s=> s.Name).ToListAsync(ct);
+    }
+
+
+
     public void Add(SourceSystem source)
     {
         _context.SourceSystems.Add(source);
@@ -27,5 +42,9 @@ public class SourceSystemRepository: ISourceSystemRepository
     public void Remove(SourceSystem source)
     {
         _context.SourceSystems.Remove(source);
+    }
+    public void SetExpectedRowVersion(SourceSystem source , byte[] rowVersion)
+    {
+        _context.Entry(source).Property(s=>s.RowVersion).OriginalValue = rowVersion;
     }
 }
